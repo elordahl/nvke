@@ -11,7 +11,7 @@ It runs in four CI lanes:
 
 None of these lanes is part of the merge gate.
 
-A qualification run that installs the GPU runtime with AICR (`-e2e.tenant-gpu-runtime`, `qualify local --tenant-gpu-runtime`) also scans its tenant, right after AICR's deployment checks, without judging it: `reportCISBenchmark` puts the summary in the spec's report entry and the log, and the results go under `qualify-e2e-artifacts/kube-bench/`, which `qualify local` moves into its run directory. The findings there belong to the components AICR installs, so they do not fail the run.
+A qualification run that installs the GPU runtime with AICR (`-e2e.tenant-gpu-runtime`, `qualify local --tenant-gpu-runtime`) also scans its tenant, right after AICR's deployment checks, without judging it: `reportCISBenchmark` puts the summary in the spec's report entry and the log, and the results go under `qualify-e2e-artifacts/kube-bench/`, which `qualify local` moves into its run directory. The findings there can belong to NVKE's components or to the ones AICR installs, and they do not fail the run. NVIDIA, not a customer, chose all of them, so the scan judges section 5's audited checks without the register (`CheckWorkloads`).
 
 ## What a scan does
 

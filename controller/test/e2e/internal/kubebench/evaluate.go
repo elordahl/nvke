@@ -73,6 +73,23 @@ func Evaluate(cluster Cluster, nodes []NodeReport, reg Register) Outcome {
 	return out
 }
 
+// unexceptWorkloadAudits counts the excepted findings of section 5's audited
+// checks as violations. Section 5's manual checks stay excepted: kube-bench
+// reports them without looking at the cluster.
+func unexceptWorkloadAudits(out Outcome) Outcome {
+	excepted := make([]Finding, 0, len(out.Excepted))
+	for _, f := range out.Excepted {
+		if strings.HasPrefix(f.Result.TestNumber, "5.") && f.Result.Type != "manual" {
+			f.Exception = nil
+			out.Violations = append(out.Violations, f)
+			continue
+		}
+		excepted = append(excepted, f)
+	}
+	out.Excepted = excepted
+	return out
+}
+
 // results flattens a report's results.
 func results(report Report) []Result {
 	var all []Result

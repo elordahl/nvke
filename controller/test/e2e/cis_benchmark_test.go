@@ -113,7 +113,7 @@ func reportCISBenchmark(test *tenantTest, when string, failed func() bool, label
 		var out kubebench.Outcome
 		scanner, outDir, err := tenantScanner(ctx, test, when)
 		if err == nil {
-			out, err = kubebench.Check(ctx, scanner, kubebench.ClusterTenant, outDir)
+			out, err = kubebench.CheckWorkloads(ctx, scanner, kubebench.ClusterTenant, outDir)
 		}
 		report := cisScanReport(out, err)
 		AddReportEntry(entry, report)
