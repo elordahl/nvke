@@ -30,11 +30,15 @@ jobs:
 
       - name: Verify the disposable systemd environment
         run: |
-          test "$(cat /proc/1/comm)" = systemd
-          test -w /proc/sys/fs/inotify/max_user_instances
           git rev-parse HEAD
           uname -a
           cat /etc/os-release
+          id
+          cat /proc/1/comm
+          sudo stat -c '%a %U:%G' /proc/sys/fs/inotify/max_user_instances
+          sudo findmnt -T /proc/sys/fs/inotify/max_user_instances
+          test "$(cat /proc/1/comm)" = systemd
+          sudo test -w /proc/sys/fs/inotify/max_user_instances
 
       - name: Install Debian packaging tools
         run: |
