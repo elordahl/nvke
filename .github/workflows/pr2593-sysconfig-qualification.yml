@@ -38,7 +38,9 @@ jobs:
           sudo stat -c '%a %U:%G' /proc/sys/fs/inotify/max_user_instances
           sudo findmnt -T /proc/sys/fs/inotify/max_user_instances
           test "$(cat /proc/1/comm)" = systemd
+          test -d /run/systemd/system
           sudo test -w /proc/sys/fs/inotify/max_user_instances
+          sudo sysctl fs.inotify.max_user_instances fs.inotify.max_user_watches fs.inotify.max_queued_events
 
       - name: Install Debian packaging tools
         run: |
@@ -59,6 +61,16 @@ jobs:
           test "${#debs[@]}" = 1
           sudo os-image/packages/nvke-node-sysconfig/test/install.sh "${debs[0]}" 2>&1 | tee "$RUNNER_TEMP/sysconfig-install.log"
 
+      - name: Diagnose a failed qualification
+        if: failure()
+        shell: bash
+        run: |
+          sudo sysctl fs.inotify.max_user_instances fs.inotify.max_user_watches fs.inotify.max_queued_events
+          sudo /lib/systemd/systemd-sysctl --cat-config | tee "$RUNNER_TEMP/sysctl-order.txt" >/dev/null
+          grep -n -E '^# /|fs[./]inotify' "$RUNNER_TEMP/sysctl-order.txt" || true
+          sudo cat /usr/lib/sysctl.d/50-nvke-inotify.conf || true
+          sudo ls -ld /run/systemd/system
+
       - name: Upload qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -67,4 +79,5 @@ jobs:
           path: |
             ${{ runner.temp }}/sysconfig-debs/
             ${{ runner.temp }}/sysconfig-install.log
+            ${{ runner.temp }}/sysctl-order.txt
           if-no-files-found: warn
