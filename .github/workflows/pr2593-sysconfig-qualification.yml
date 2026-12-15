@@ -42,6 +42,25 @@ jobs:
           sudo test -w /proc/sys/fs/inotify/max_user_instances
           sudo sysctl fs.inotify.max_user_instances fs.inotify.max_user_watches fs.inotify.max_queued_events
 
+      - name: Prepare a controlled inotify baseline in this disposable VM
+        run: |
+          sudo python3 - <<'PYTHON'
+          from pathlib import Path
+          import re
+          path = Path('/etc/sysctl.d/99-sysctl.conf').resolve()
+          pattern = re.compile(r'^\s*-?fs[./]inotify[./](max_user_instances|max_user_watches|max_queued_events)\s*=')
+          if path.exists():
+              lines = path.read_text().splitlines(keepends=True)
+              output = []
+              for line in lines:
+                  if pattern.match(line):
+                      print(f'Fixture baseline suppresses {path}: {line.strip()}')
+                      output.append('# sysconfig qualification baseline: ' + line)
+                  else:
+                      output.append(line)
+              path.write_text(''.join(output))
+          PYTHON
+
       - name: Install Debian packaging tools
         run: |
           sudo apt-get update
